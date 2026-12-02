@@ -11,8 +11,15 @@ $useWebsiteIPv6 = "portchecker";	// Valid choices:
 // "portchecker" - use https://portchecker.co/ (Known to work for IPv6)
 // Note: yougetsignal does not appear to support IPv6 checks
 
-$checkPortTimeout = 15; // Total timeout budget in seconds for the check,
-// including provider failover and IP detection.
+// Shared timeout in seconds for IP detection and provider HTTPS requests across IPv4 and IPv6.
+// While IPv6 is still to be checked, a single IPv4 request waits at most half of it.
+// Synchronous Snoopy hooks and preliminary DNS with private-network blocking can exceed it.
+$checkPortTimeout = 15;
+
+// Reuse an Open result on page initialization for this many seconds.
+// Closed and unknown results are always checked again.
+// Set this to 0 to disable reading and writing the result cache.
+$checkPortCacheTTL = 3600;
 
 // Providers tried in order when the primary provider
 // cannot return a definitive result.
