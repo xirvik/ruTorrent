@@ -208,14 +208,14 @@ describe("seedingtime finished-duration highlight", () => {
     spy.mockRestore();
   });
 
-  it("reuses attribute objects for empty attrs and merges custom attrs without mutating cache", () => {
+  it("never hands two rows the same attribute object, and merges custom attrs without mutating cache", () => {
     theWebUI.settings[plugin.highlightSetting] = "1d";
     const table = new dxSTable();
     table.prefix = "trt";
     table.setRowById({ seedingtime: 2 * 86400 }, "H1", "icon", {});
     const firstAttr = table.lastRow.attr;
     table.setRowById({ seedingtime: 3 * 86400 }, "H2", "icon", null);
-    expect(table.lastRow.attr).toBe(firstAttr);
+    expect(table.lastRow.attr).not.toBe(firstAttr);
 
     table.setRowById({ seedingtime: 2 * 86400 }, "H3", "icon", { link: "x" });
     expect(table.lastRow.attr).toEqual({ link: "x", "data-seedingtime-highlight": "1" });
