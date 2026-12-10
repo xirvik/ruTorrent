@@ -11,4 +11,13 @@ describe("index.html script order", () => {
     expect(flot).toBeGreaterThan(srcs.indexOf("./js/jquery.js"));
     expect(flot).toBeLessThan(srcs.indexOf("./js/webui.js"));
   });
+
+  it("loads bootstrap.bundle.min.js from the page, not only once the desktop list is shown", () => {
+    // The mobile plugin replaces the desktop UI (theWebUI.show() never runs)
+    // and relies on Bootstrap's data API: data-bs-dismiss on its toasts,
+    // data-bs-toggle="collapse" on its tracker list.
+    const doc = new DOMParser().parseFromString(readFileSync("../index.html", "utf-8"), "text/html");
+    const srcs = [...doc.querySelectorAll("script[src]")].map((s) => s.getAttribute("src").split("?")[0]);
+    expect(srcs).toContain("./js/bootstrap.bundle.min.js");
+  });
 });
