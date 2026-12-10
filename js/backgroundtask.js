@@ -59,10 +59,12 @@ export class BackgroundTask {
             if (keepOutput) {
               for (; i < len; i++) {
                 outputs.push(fn(inputs[i], outputs.length));
+                if (this.#taskSteps !== steps) return this.#runTaskQueue(deadline);
               }
             } else {
               for (; i < len; i++) {
                 fn(inputs[i], i);
+                if (this.#taskSteps !== steps) return this.#runTaskQueue(deadline);
               }
             }
             step.index = i;
@@ -75,10 +77,12 @@ export class BackgroundTask {
               if (keepOutput) {
                 for (; i < end; i++) {
                   outputs.push(fn(inputs[i], outputs.length));
+                  if (this.#taskSteps !== steps) return this.#runTaskQueue(deadline);
                 }
               } else {
                 for (; i < end; i++) {
                   fn(inputs[i], i);
+                  if (this.#taskSteps !== steps) return this.#runTaskQueue(deadline);
                 }
               }
               if (i < len && deadline.timeRemaining() < 1) {
@@ -96,11 +100,14 @@ export class BackgroundTask {
           stepIdx++;
           const [taskFunc, taskInput] = step;
           const output = taskFunc(taskInput, outputs.length);
+          // A step may reset() the task (and enqueue and run new steps): this
+          // pass belongs to a finished queue: continue with the current one.
+          if (this.#taskSteps !== steps) return this.#runTaskQueue(deadline);
           outputs.push(output);
         }
       }
     } catch (error) {
-      this.#stepIndex = stepIdx;
+      if (this.#taskSteps === steps) this.#stepIndex = stepIdx;
       setTimeout(() => this.#taskDone(error));
       return;
     }
