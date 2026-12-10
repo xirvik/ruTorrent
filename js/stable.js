@@ -1413,6 +1413,9 @@ dxSTable.prototype.refreshRows = function( height, fromScroll )
 	if (this.isScrolling || !this.created)
 		return;
 
+	// Measured once per refresh, not once per table: the "compact rows"
+	// setting and the zoom level change it on a live page.
+	this._trHeight = 0;
 	const trHeight = this.TR_HEIGHT;
 	const dBody = this.dBody;
 	const scrollTop = fromScroll ? dBody.scrollTop : (this.scrollTop || 0);

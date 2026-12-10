@@ -141,6 +141,21 @@ describe("dxSTable parity with the unoptimized table", () => {
     expect(tr.hasAttribute("snubbed")).toBe(false);
   });
 
+  it("re-measures the row height when it changes on a live page", () => {
+    const table = makeTable();
+    for (let i = 0; i < 300; i++)
+      table.addRowById({ name: `n${i}`, size: i }, `r${i}`, null, null);
+    let rowHeight = 22;
+    const spy = jest.spyOn(window.HTMLElement.prototype, "offsetHeight", "get")
+      .mockImplementation(function() { return this.tagName === "TR" ? rowHeight : 0; });
+    table.refreshRows();
+    expect(table.TR_HEIGHT).toBe(22);
+    rowHeight = 18; // "compact rows" switched on in Settings
+    table.refreshRows();
+    expect(table.TR_HEIGHT).toBe(18);
+    spy.mockRestore();
+  });
+
   it.each([["da"], ["nb"], ["hu"], ["hr"], ["cy"]])(
     "orders names as the %s collator does",
     (locale) => {
