@@ -2345,8 +2345,12 @@ dxSTable.prototype.syncDOM = function()
 							tr.removeAttribute(name);
 				if ('attrSet' in marks)
 					for (const [name, attr] of Object.entries(dataRow.attr || {}))
-						if (name in marks.attrSet)
+						if (name in marks.attrSet) {
 							tr.setAttribute(name, attr);
+							// so that reusing this <tr> for another row removes it
+							if (!tr._customAttrs) tr._customAttrs = [];
+							if (!tr._customAttrs.includes(name)) tr._customAttrs.push(name);
+						}
 				// update cols
 				if (marks.col) {
 					const fmtdata = this.ensureFmtData(row);
@@ -2358,6 +2362,9 @@ dxSTable.prototype.syncDOM = function()
 						if(td)
 						{
 							const fmtVal = fmtdata[col];
+							// _updateRecycledRow() skips cells whose cached value
+							// matches; what is written here no longer matches it.
+							td._lastText = td._lastTitle = td._lastRawVal = undefined;
 							let textEl = td.lastChild;
 							if(this.colsdata[c].type==TYPE_PROGRESS)
 							{
@@ -2392,6 +2399,7 @@ dxSTable.prototype.syncDOM = function()
 					const icon = dataRow.icon;
 					const td = tr.cells[0];
 					const div = td ? td.querySelector("div") : null;
+					if (td) td._lastIcon = undefined;
 					if (div) {
 						const oldIcon = div.querySelector("span.stable-icon");
 						if (oldIcon) oldIcon.remove();

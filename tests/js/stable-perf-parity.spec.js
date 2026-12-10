@@ -120,6 +120,27 @@ describe("dxSTable parity with the unoptimized table", () => {
     expect(table.mxi).toBeGreaterThan(before + 30);
   });
 
+  it("shows a reused row's own value after its previous row was updated in place", () => {
+    const table = makeTable();
+    for (let i = 0; i < 60; i++)
+      table.addRowById({ name: `n${String(i).padStart(2, "0")}`, size: "0 B/s" }, `r${i}`, "Status_Up", null);
+    table.sortId = "name";
+    table.Sort();
+    table.reverse = 1;
+    table.Sort(); // the first <tr> now shows r59
+    table.setValue("r59", 1, "5 MB/s");
+    table.setIcon("r59", "Status_Error");
+    table.setAttr("r59", { snubbed: "on" });
+    table.syncDOM();
+    table.reverse = 0;
+    table.Sort(); // and r0 again, which never changed
+    const tr = table.tBody[0].rows[0];
+    expect(tr.id).toBe("r0");
+    expect(tr.cells[1].textContent).toBe("0 B/s");
+    expect(tr.cells[0].querySelector(".stable-icon").className).toBe("stable-icon Status_Up");
+    expect(tr.hasAttribute("snubbed")).toBe(false);
+  });
+
   it.each([["da"], ["nb"], ["hu"], ["hr"], ["cy"]])(
     "orders names as the %s collator does",
     (locale) => {
