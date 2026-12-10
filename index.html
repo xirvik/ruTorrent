@@ -24,6 +24,9 @@
 
 		<script>
 			(function() {
+				try {
+					document.cookie = "browser_timezone=" + Intl.DateTimeFormat().resolvedOptions().timeZone;
+				} catch (e) {}
 				if (typeof fetch !== "function") return;
 				var safeUrl = function(u) {
 					try { var a = new URL(u, document.baseURI); a.username = ""; a.password = ""; return a.href; }
