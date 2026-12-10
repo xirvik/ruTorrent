@@ -150,6 +150,10 @@ describe("plain XML-RPC", () => {
     ["followed by something else", xmlList([[HASH, row()]]) + "<b>notice</b>"],
     ["with an entity XML does not define", xmlList([[HASH, row("a &nbsp; b")]])],
     ["with a character XML does not allow", xmlList([[HASH, row("a &#0; b")]])],
+    ["with a character XML does not allow written out", xmlList([[HASH, row("a\u0001b")]])],
+    ["with ]]> in its text", xmlList([[HASH, row("a]]>b")]])],
+    ["with something before its XML declaration", "\n" + xmlList([[HASH, row()]])],
+    ["with a closing tag that does not match its type", xmlList([[HASH, row()]]).replace("<value><string>kept</string>", "<value><string>kept</strong>")],
   ])("an answer %s is an error and the torrents held stay", async (_name, body) => {
     const x = await request("?list=1", { status: 200, type: "text/xml", body });
     expect(x.kind).toBe("error");
@@ -170,6 +174,34 @@ describe("plain XML-RPC", () => {
     expect(t.name).toBe("a & b <c> \"d\" 'e' \\f A\u{1F3B5}");
     expect(t.comment).toBe("line1\nline2\nline3\rx");
     expect(t.save_path).toBe("/dl");
+  });
+
+  test("a value with spaces around it reads trimmed, as the document path reads it", async () => {
+    const values = row("  padded  ");
+    values[25] = "/kept/padded";
+    const body = xmlList([[HASH, values]]);
+    expect(listXMLConverters["text xml"](body).parsedListXML).toBeDefined();
+    const x = await request("?list=1", { status: 200, type: "text/xml", body });
+    expect(x.kind).toBe("complete");
+    expect(x.args[0].torrents[HASH].name).toBe("padded");
+    expect(x.args[0].torrents[HASH].save_path).toBe("/kept");
+  });
+
+  test("an answer to another request is not read as a list, even one shaped like it", async () => {
+    const seen = [];
+    rTorrentStub.prototype.xlisttest = function() { this.content = "<?xml version=\"1.0\"?><methodCall><methodName>f.multicall</methodName></methodCall>"; };
+    rTorrentStub.prototype.xlisttestResponse = function(data) {
+      seen.push((data && data.nodeType === 9) ? data.documentElement.nodeName : "not a document");
+      return {};
+    };
+    try {
+      const x = await request("?action=xlisttest", { status: 200, type: "text/xml", body: xmlList([[HASH, row()]]) });
+      expect(x.kind).toBe("complete");
+      expect(seen).toEqual(["methodResponse"]);
+    } finally {
+      delete rTorrentStub.prototype.xlisttest;
+      delete rTorrentStub.prototype.xlisttestResponse;
+    }
   });
 
   test("a row with no values is refused as master refuses it", async () => {
