@@ -216,6 +216,8 @@ var theUILang = {
     bottom: "Nedst",
   },
   RenameView: "Endre namn på vising",
+  RenameLabel: "Rename label",
+  RenameLabelNamed: "Rename label \"{label}\"...",
   RemoveActiveViews: "Fjern aktive visingar",
   SaveCurrentView: "Lagra gjeldande vising",
   showViewPanel: "Vis visingspanel",
@@ -333,6 +335,7 @@ var theUILang = {
     "Klarte ikkje å leggje til torrent. Det henta innhaldet er ikkje ei gyldig torrentfil.",
   addTorrentFailedDirectory:
     "Klarte ikkje å leggje til torrent. Feil nedlastingsmappe er oppgjeven.",
+  addTorrentMissingFiles: "Valde filer: %2. Ikkje behandla: %1.",
   addTorrentDuplicate:
     "Torrenten er allereie lasta inn og vart difor ikkje lagd til på nytt.",
   plgLaunch: "Køyr",
