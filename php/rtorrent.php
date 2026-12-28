@@ -323,10 +323,12 @@ class rTorrent
                 $fpos = strlen($magnet);
             }
             $hash = strtoupper(substr($magnet, $hpos, $fpos - $hpos));
-            if (strlen($hash) == 32) {
+            // The info hash is 40 hex digits, or 32 base32 digits without
+            // padding.
+            if (preg_match('/\A[A-Z2-7]{32}\z/', $hash) === 1) {
                 $hash = Decode::base32decode($hash);
             }
-            if (strlen($hash) == 40) {
+            if (preg_match('/\A[0-9A-F]{40}\z/', $hash) === 1) {
                 $req = new rXMLRPCRequest();
                 $cmd = new rXMLRPCCommand($isStart ? 'load_start' : 'load');
                 $cmd->addParameter($magnet);

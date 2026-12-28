@@ -13,7 +13,10 @@ class Decode
         $len = strlen($input);
         while ($i < $len) {
             $val = strpos($keyStr, $input[$i++]);
-            if ($val >= 0 && $val < 32) {
+            if ($val === false) {
+                return(false);
+            }
+            if ($val < 32) {
                 $buffer <<= 5;
                 $buffer |= $val;
                 $bitsLeft += 5;
