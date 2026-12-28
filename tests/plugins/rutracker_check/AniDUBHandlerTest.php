@@ -166,4 +166,28 @@ $suite->test('a url on another host is not this handler\'s', function (): void {
     strictAssertSame([], Snoopy::$requests, 'and asks nobody about it');
 });
 
+$suite->test('a topic without the torrent\'s quality block is not downloaded', function (): void {
+    ruTrackerChecker::reset();
+    list($raw, $hash, $torrent) = anidubTorrent();
+    Snoopy::queue(anidubTopicUrl(), 200, anidubTopicBody('tv1080'));
+
+    $result = AniDUBCheckImpl::download_torrent(anidubCommentUrl(), $hash, $torrent);
+
+    strictAssertSame(ruTrackerChecker::STE_CANT_REACH_TRACKER, $result, 'the topic has no block for this quality');
+    strictAssertSame([['fetchComplex', anidubTopicUrl()]], Snoopy::$requests, 'only the topic is asked for');
+    strictAssertSame(0, ruTrackerChecker::$createCalls, 'nothing became a torrent');
+});
+
+$suite->test('a quality block without a download link is not followed', function (): void {
+    ruTrackerChecker::reset();
+    list($raw, $hash, $torrent) = anidubTorrent();
+    Snoopy::queue(anidubTopicUrl(), 200, anidubTopicBody('tv720', '/index.php?do=register'));
+
+    $result = AniDUBCheckImpl::download_torrent(anidubCommentUrl(), $hash, $torrent);
+
+    strictAssertSame(ruTrackerChecker::STE_CANT_REACH_TRACKER, $result, 'the block links to no torrent');
+    strictAssertSame([['fetchComplex', anidubTopicUrl()]], Snoopy::$requests, 'only the topic is asked for');
+    strictAssertSame(0, ruTrackerChecker::$createCalls, 'nothing became a torrent');
+});
+
 exit($suite->run());

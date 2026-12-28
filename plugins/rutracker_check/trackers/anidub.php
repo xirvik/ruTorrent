@@ -56,11 +56,11 @@ class AniDUBCheckImpl
             $q = $torrent_quality_type . $torrent_quality;  // e.g. tv.720
             $pattern = sprintf('/\<div\sid\=\"%s\"\>\<div\sid=\'[\d\w\_]+\'\>\s+\<div\sclass=\"torrent\_h\"\>\s+\<a\shref=\"(?P<url>[\w\d\_\/\.\=\?]+)\"\s/i', $q);
             if (!preg_match($pattern, $resp, $url_matches)) {
-                ruTrackerChecker::STE_CANT_REACH_TRACKER;
+                return ruTrackerChecker::STE_CANT_REACH_TRACKER;
             }
 
             if (!preg_match('/\/engine\/download\.php\?id=\d{1,10}/i', $url_matches["url"], $m)) {
-                ruTrackerChecker::STE_CANT_REACH_TRACKER;
+                return ruTrackerChecker::STE_CANT_REACH_TRACKER;
             }
 
             $client->setcookies();
