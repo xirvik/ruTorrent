@@ -53,7 +53,7 @@ class IPTorrentsEngine extends commonEngine
                     }
 
                     $tds = $tr->getElementsByTagName('td');
-                    if (($tds->length < 9) && ($tds->length > 10)) {
+                    if (($tds->length < 9) || ($tds->length > 10)) {
                         continue;
                     } //bail if table rows isn't as expected
 
