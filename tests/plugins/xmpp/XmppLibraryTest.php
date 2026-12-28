@@ -216,6 +216,31 @@ class XmppLibraryTest extends TestCase
             'connect() without an endpoint must raise XMPPHP_Exception rather than proceeding with a null URL',
         );
     }
+    // XMPPHP_XMLStream::doReconnect() calls connect() with the parent's
+    // arguments, a timeout and two flags. On BOSH those reach the endpoint
+    // URL and the wait, so the reconnect has to go back to the endpoint and
+    // wait the stream was opened with.
+    public function testBoshReconnectReusesTheEndpoint()
+    {
+        require_once(__DIR__ . '/../../../plugins/xmpp/XMPPHP/BOSH.php');
+        require_once(__DIR__ . '/XmppBoshProbe.php');
+
+        // @ for the same setupParser() deprecations described in newProbe().
+        $bosh = @new XmppBoshProbe('example.org', 5222, 'user', 'secret', 'rutorrent');
+        $bosh->connect('https://example.org/http-bind', 60);
+        $bosh->requests = [];
+        // @ again: reset() sets up a new parser.
+        @$bosh->doReconnect();
+
+        $this->assertTrue(count($bosh->requests) > 0, 'the reconnect sends requests');
+        foreach ($bosh->requests as $request) {
+            $this->assertEquals('https://example.org/http-bind', $request['server'], 'the reconnect posts to the endpoint connect() was given');
+            if ($request['wait'] !== null) {
+                $this->assertEquals('60', $request['wait'], 'the reconnect asks for the wait connect() was given');
+            }
+        }
+    }
+
     private function bindResult($fulljid)
     {
         $jid = new XMPPHP_XMLObj('jid', '', [], $fulljid);

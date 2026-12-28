@@ -45,21 +45,34 @@ class XMPPHP_BOSH extends XMPPHP_XMPP {
 		protected $rid;
 		protected $sid;
 		protected $http_server;
+		protected $wait = '1';
 		protected $http_buffer = Array();
 		protected $session = false;
 
 		/**
 		 * Connect to a BOSH endpoint
 		 *
-		 * @param string|null $server  BOSH endpoint URL
-		 * @param int|string  $wait    seconds the server may hold a request
-		 * @param boolean     $session resume and keep the session in $_SESSION
+		 * XMPPHP_XMLStream::doReconnect() calls connect() with the parent's
+		 * arguments: a timeout, then the persistent and sendinit flags. A
+		 * timeout in place of the URL connects again to the endpoint, with
+		 * the wait and session of the previous connect().
+		 *
+		 * @param string|int|null $server  BOSH endpoint URL, or the parent's timeout
+		 * @param int|string|bool $wait    seconds the server may hold a request, or the
+		 *                                 parent's persistent flag
+		 * @param boolean         $session resume and keep the session in $_SESSION
 		 */
 		public function connect($server = null, $wait = '1', $session = false) {
+			if(is_int($server)) {
+				$server = $this->http_server;
+				$wait = $this->wait;
+				$session = $this->session;
+			}
 			if($server === null) {
 				throw new XMPPHP_Exception("XMPPHP_BOSH::connect() requires a BOSH endpoint URL.");
 			}
 			$this->http_server = $server;
+			$this->wait = $wait;
 			$this->use_encryption = false;
 			$this->session = $session;
 
