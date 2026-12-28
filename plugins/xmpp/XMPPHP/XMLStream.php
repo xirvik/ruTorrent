@@ -48,7 +48,7 @@ require_once dirname(__FILE__) . '/Log.php';
  */
 class XMPPHP_XMLStream {
 	/**
-	 * @var resource
+	 * @var resource|null
 	 */
 	protected $socket;
 
@@ -74,7 +74,7 @@ class XMPPHP_XMLStream {
 	 */
 	protected $host;
 	/**
-	 * @var integer
+	 * @var int|string|null
 	 */
 	protected $port;
 	/**
@@ -138,7 +138,7 @@ class XMPPHP_XMLStream {
 	 */
 	protected $until_count = array();
 	/**
-	 * @var array
+	 * @var boolean
 	 */
 	protected $until_happened = false;
 	/**
@@ -178,7 +178,7 @@ class XMPPHP_XMLStream {
 	 * Constructor
 	 *
 	 * @param string  $host
-	 * @param string  $port
+	 * @param int|string|null $port
 	 * @param boolean $printlog
 	 * @param string  $loglevel
 	 * @param boolean $is_server
@@ -612,7 +612,7 @@ class XMPPHP_XMLStream {
 				# stanza's startXML() attaches to it.
 				$this->xmlobj = array_slice($this->xmlobj, 0, 1, true);
 				if(isset($this->xmlobj[1]) && $this->xmlobj[1] instanceof XMPPHP_XMLObj) {
-					$this->xmlobj[1]->subs = null;
+					$this->xmlobj[1]->subs = array();
 				}
 			}
 			unset($this->xmlobj[2]);

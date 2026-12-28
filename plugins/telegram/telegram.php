@@ -122,6 +122,9 @@ class rTelegram
         return 'theWebUI.telegram = ' . json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE) . ";\n";
     }
 
+    /**
+     * @return void
+     */
     public function normalize()
     {
         $this->enabled = (bool) $this->enabled;

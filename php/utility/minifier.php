@@ -34,7 +34,7 @@ class Minifier
     /**
      * The input javascript to be minified.
      *
-     * @var string
+     * @var string|null
      */
     protected $input;
 
@@ -70,7 +70,7 @@ class Minifier
     /**
      * This character is only active when certain look ahead actions take place.
      *
-     *  @var string
+     *  @var string|null
      */
     protected $c;
 
@@ -91,7 +91,7 @@ class Minifier
     /**
      * Contains the options for the current minification process.
      *
-     * @var array
+     * @var array|null
      */
     protected $options;
 
@@ -331,7 +331,7 @@ class Minifier
     /**
      * Returns the next string for processing based off of the current index.
      *
-     * @return string
+     * @return string|false The next character, or false at the end of the input.
      */
     protected function getChar()
     {
@@ -371,7 +371,7 @@ class Minifier
      * This function returns the next character without moving the index forward.
      *
      *
-     * @return string            The next character
+     * @return string|false      The next character, or false at the end of the input
      * @throws \RuntimeException
      */
     protected function peek()
@@ -697,7 +697,7 @@ class Minifier
      * Replace patterns in the given string and store the replacement
      *
      * @param  string $js The string to lock
-     * @return bool
+     * @return string
      */
     protected function lock($js)
     {
@@ -722,7 +722,7 @@ class Minifier
      * Replace "locks" with the original characters
      *
      * @param  string $js The string to unlock
-     * @return bool
+     * @return string
      */
     protected function unlock($js)
     {

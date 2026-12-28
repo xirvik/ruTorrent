@@ -197,7 +197,10 @@ class TorrentFileNamesTest extends TestCase
             if ($converter === 'iconv') {
                 return false;
             }
-            throw class_exists('ValueError') ? new ValueError('unknown encoding') : new Error('unknown encoding');
+            if (class_exists('ValueError')) {
+                throw new ValueError('unknown encoding');
+            }
+            throw new Error('unknown encoding');
         };
         foreach ([function () {
             return false;

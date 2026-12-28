@@ -7,6 +7,7 @@ eval(FileUtil::getPluginConf('feeds'));
 $lang = (isset($_REQUEST['lang'])
     && preg_match('/^[A-Za-z]{2}(\-[A-Za-z]{2}|)$/', $_REQUEST['lang'])
     && is_file('lang/' . $_REQUEST['lang'] . '.php')) ? $_REQUEST['lang'] : 'en';
+/** @var array<string, string> $theUILang set by the language file below */
 $theUILang = [];
 require_once('lang/' . $lang . '.php');
 
