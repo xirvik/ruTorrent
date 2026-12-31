@@ -1,6 +1,7 @@
 <?php
 
 require_once(dirname(__FILE__) . "/../../php/xmlrpc.php");
+require_once(dirname(__FILE__) . "/shared.php");
 eval(FileUtil::getPluginConf($plugin["name"]));
 
 $listPath = FileUtil::getSettingsPath() . "/erasedata";
@@ -14,7 +15,7 @@ $req = new rXMLRPCRequest([
     $theSettings->getAlignedScheduleCommand(
         "erasedata",
         $garbageCheckInterval,
-        getCmd('execute') . '={sh,-c,' . escapeshellarg(Utility::getPHP()) . ' ' . escapeshellarg($thisDir . '/update.php') . ' ' . escapeshellarg(User::getUser()) . ' &}',
+        getCmd('execute') . '={sh,-c,' . erasedataCollectorCommand($listPath, Utility::getPHP(), $thisDir . '/update.php', User::getUser()) . '}',
     ),
 ]);
 if ($req->success()) {
