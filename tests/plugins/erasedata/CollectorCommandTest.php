@@ -4,9 +4,9 @@ require_once(__DIR__ . '/../../php/TestCase.php');
 require_once(__DIR__ . '/../../../plugins/erasedata/shared.php');
 
 /**
- * The command rtorrent runs every garbage check. It is run here by sh, as
- * rtorrent runs it, with a script in place of the collector that records its
- * arguments.
+ * The command rtorrent runs every garbage check. It is run here by sh, with
+ * the escapes undone as rtorrent undoes them, and with a script in place of
+ * the collector that records its arguments.
  */
 class CollectorCommandTest extends TestCase
 {
@@ -17,7 +17,7 @@ class CollectorCommandTest extends TestCase
     public function setUp()
     {
         $this->dir = sys_get_temp_dir() . '/erasedata command ' . getmypid();
-        $this->lists = $this->dir . "/it's lists";
+        $this->lists = $this->dir . "/it's a, b; {c} lists";
         $this->ran = $this->dir . '/ran';
         mkdir($this->lists, 0777, true);
         file_put_contents($this->dir . '/collector.sh', 'echo "$@" > "$(dirname "$0")/ran"');
@@ -57,13 +57,15 @@ class CollectorCommandTest extends TestCase
 
     public function testNothingInTheCommandEndsItForRtorrent()
     {
-        $command = erasedataCollectorCommand('/lists', 'php', '/update.php', 'user');
-        $this->assertEquals(0, preg_match('/[,;{}\\\\]/', $command), 'no separator or escape');
+        $command = erasedataCollectorCommand($this->lists, 'php', '/update.php', 'user');
+        $this->assertEquals(0, preg_match('/[,;}]/', preg_replace('/\\\\./s', '', $command)), 'no bare separator');
     }
 
     private function collectorRan()
     {
         $command = erasedataCollectorCommand($this->lists, 'sh', $this->dir . '/collector.sh', 'some user');
+        // rtorrent takes a backslash off and keeps the character after it
+        $command = preg_replace('/\\\\(.)/s', '$1', $command);
         // wait: the collector is started in the background
         exec('sh -c ' . escapeshellarg($command . "\nwait") . ' 2>&1', $output);
         $this->assertEquals([], $output, 'the check prints nothing');

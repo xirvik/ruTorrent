@@ -28,12 +28,15 @@ if (!function_exists('erasedataCollectorCommand')) {
     // the background, and only when $listPath holds a list, so that a check
     // with nothing to delete starts no PHP. A pattern that matches nothing
     // stays as it is written, which is why both words are tested. rtorrent
-    // parses the command first: a comma or a closing brace would end it.
+    // parses the command first: a comma, a semicolon or a closing brace would
+    // end it, and it takes one backslash off, such as those escapeshellarg()
+    // writes for an apostrophe, so each of these is escaped.
     function erasedataCollectorCommand($listPath, $php, $script, $user)
     {
         $dir = escapeshellarg($listPath);
-        return('set -- ' . $dir . '/*.list ' . $dir . '/*.list2 && test -e "$1" || test -e "$2" && '
-            . escapeshellarg($php) . ' ' . escapeshellarg($script) . ' ' . escapeshellarg($user) . ' &');
+        $command = 'set -- ' . $dir . '/*.list ' . $dir . '/*.list2 && test -e "$1" || test -e "$2" && '
+            . escapeshellarg($php) . ' ' . escapeshellarg($script) . ' ' . escapeshellarg($user) . ' &';
+        return(addcslashes($command, '\\,;}'));
     }
 }
 
